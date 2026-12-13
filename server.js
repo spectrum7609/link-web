@@ -9,17 +9,25 @@ const app = express();
 
 const CLIENT_ID = process.env.DISCORD_CLIENT_ID;
 const CLIENT_SECRET = process.env.DISCORD_CLIENT_SECRET;
-const REDIRECT_URI = process.env.DISCORD_REDIRECT_URI; // 예: http://localhost:3000/auth/discord/callback
+const REDIRECT_URI = process.env.DISCORD_REDIRECT_URI; // 예: https://your-service.onrender.com/auth/discord/callback
 const TARGET_GUILD_ID = '1545469165975117994';
+const PORT = process.env.PORT || 3000;
 
 // 로그인된 활성 세션을 메모리에서 추적 (실서비스 시 Redis 등 권장)
 const activeSessions = new Map();
 
+// Render 같은 HTTPS 리버스 프록시 뒤에서 세션 쿠키가 정상 동작하도록 설정
+app.set('trust proxy', 1);
+
 app.use(session({
-  secret: 'link-guild-secret-key',
+  secret: process.env.SESSION_SECRET || 'link-guild-secret-key',
   resave: false,
   saveUninitialized: false,
-  cookie: { maxAge: 1000 * 60 * 60 * 24 } // 24시간
+  cookie: {
+    maxAge: 1000 * 60 * 60 * 24, // 24시간
+    secure: process.env.NODE_ENV === 'production', // HTTPS 배포 환경에서 쿠키 전송
+    sameSite: 'lax'
+  }
 }));
 
 app.use(express.static(path.join(__dirname, 'public'))); // index.html을 public 폴더에 배치
@@ -87,7 +95,7 @@ app.get('/auth/discord/callback', async (req, res) => {
 // 3. 상태 및 접속자 카운트 API
 app.get('/api/status', (req, res) => {
   const now = Date.now();
-  
+
   // 현재 요청한 유저가 로그인 상태라면 활동 시간 갱신
   if (req.session.user && req.session.user.isLoggedIn) {
     activeSessions.set(req.session.user.id, now);
@@ -116,4 +124,4 @@ app.get('/auth/logout', (req, res) => {
   });
 });
 
-app.listen(3000, () => console.log('Server running on http://localhost:3000'));
+app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
