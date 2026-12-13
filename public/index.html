@@ -175,4 +175,211 @@
     .role-badge {
       padding: 2px 6px;
       font-size: 11px;
-      font
+      font-weight: 600;
+      border: 1px solid var(--text-main);
+      background-color: #FFFFFF;
+    }
+
+    .role-badge.fight-perm {
+      background-color: var(--text-main);
+      color: #FFFFFF;
+    }
+
+    /* 메인 로그인 영역 */
+    main {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .auth-box {
+      width: 100%;
+      max-width: 360px;
+      background-color: #FFFFFF;
+      border: 1px solid var(--border-color);
+      padding: 36px 28px;
+      text-align: center;
+    }
+
+    .auth-title {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .auth-desc {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 28px;
+      word-break: keep-all;
+    }
+
+    .auth-main-btn {
+      display: block;
+      width: 100%;
+      background-color: var(--text-main);
+      color: #FFFFFF;
+      border: 1px solid var(--text-main);
+      padding: 11px 16px;
+      font-size: 12px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.15s ease;
+    }
+
+    .auth-main-btn:hover {
+      background-color: #FFFFFF;
+      color: var(--text-main);
+    }
+
+    .auth-status-panel {
+      display: none;
+      border-top: 1px solid var(--border-color);
+      padding-top: 20px;
+      margin-top: 8px;
+      font-size: 12px;
+    }
+
+    .auth-status-panel p {
+      margin-bottom: 12px;
+      color: var(--text-main);
+    }
+
+    .auth-logout-link {
+      display: inline-block;
+      color: var(--text-muted);
+      text-decoration: underline;
+      font-size: 11px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 상단 고정 메뉴 -->
+  <header>
+    <div class="nav-left">
+      <a href="/" class="site-title">LINK</a>
+      
+      <ul class="nav-menu">
+        <li class="nav-item">
+          <span class="nav-link">매싱 ▾</span>
+          <ul class="dropdown-menu">
+            <li><a href="#sheet">시트지</a></li>
+          </ul>
+        </li>
+      </ul>
+    </div>
+
+    <!-- 우측: 접속자 표기 & 디스코드 로그인 -->
+    <div class="nav-right">
+      <div class="online-counter" title="디스코드 로그인 완료된 접속자 수">
+        <span class="status-dot"></span>
+        <span>접속자 <strong id="online-count">0</strong>명</span>
+      </div>
+
+      <a href="/auth/discord" id="login-btn" class="discord-btn">디스코드 연동 로그인</a>
+
+      <div id="user-profile" class="user-profile">
+        <span id="user-name" style="font-weight: 600;">User</span>
+        <span id="user-role-badge" class="role-badge">미인증</span>
+        <a href="/auth/logout" style="color: var(--text-muted); text-decoration: none; margin-left: 4px;">로그아웃</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- 중앙 로그인 화면 -->
+  <main>
+    <div class="auth-box">
+      <div class="auth-title">LINK ACCESS</div>
+      <p id="auth-desc" class="auth-desc">길드 시스템 이용을 위해 디스코드 계정으로 연동 로그인해 주세요.</p>
+
+      <!-- 비로그인 상태 버튼 -->
+      <a href="/auth/discord" id="main-login-btn" class="auth-main-btn">디스코드로 로그인</a>
+
+      <!-- 로그인 완료 후 상태 표시 -->
+      <div id="auth-status-panel" class="auth-status-panel">
+        <p><strong id="panel-username"></strong>님, 인증되었습니다.<br>등급: <strong id="panel-role"></strong></p>
+        <a href="/auth/logout" class="auth-logout-link">로그아웃</a>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const CONFIG = {
+      GUILD_ID: '1545469165975117994',
+      ROLE_GUILD_MEMBER: '1545500714934214780',
+      ROLE_FIGHT_PERM: '1575457793731989606'
+    };
+
+    function renderUserState(userData) {
+      const loginBtn = document.getElementById('login-btn');
+      const userProfile = document.getElementById('user-profile');
+      const userName = document.getElementById('user-name');
+      const roleBadge = document.getElementById('user-role-badge');
+
+      const mainLoginBtn = document.getElementById('main-login-btn');
+      const authStatusPanel = document.getElementById('auth-status-panel');
+      const authDesc = document.getElementById('auth-desc');
+      const panelUsername = document.getElementById('panel-username');
+      const panelRole = document.getElementById('panel-role');
+
+      if (!userData || !userData.isLoggedIn) {
+        loginBtn.style.display = 'inline-block';
+        userProfile.style.display = 'none';
+        mainLoginBtn.style.display = 'block';
+        authStatusPanel.style.display = 'none';
+        authDesc.textContent = '길드 시스템 이용을 위해 디스코드 계정으로 연동 로그인해 주세요.';
+        return;
+      }
+
+      loginBtn.style.display = 'none';
+      userProfile.style.display = 'flex';
+      userName.textContent = userData.username;
+
+      mainLoginBtn.style.display = 'none';
+      authStatusPanel.style.display = 'block';
+      authDesc.textContent = '상단 메뉴에서 필요한 도구를 선택할 수 있습니다.';
+      panelUsername.textContent = userData.username;
+
+      const roles = userData.roles || [];
+      const isGuildMember = roles.includes(CONFIG.ROLE_GUILD_MEMBER);
+      const hasFightPerm = roles.includes(CONFIG.ROLE_FIGHT_PERM);
+
+      roleBadge.className = 'role-badge';
+      let roleText = '역할 없음';
+
+      if (!userData.inGuild) {
+        roleText = '서버 미가입';
+      } else if (isGuildMember && hasFightPerm) {
+        roleText = '길드원 · 파이트펌';
+        roleBadge.classList.add('fight-perm');
+      } else if (isGuildMember) {
+        roleText = '길드원';
+      }
+
+      roleBadge.textContent = roleText;
+      panelRole.textContent = roleText;
+    }
+
+    async function fetchSessionAndOnlineCount() {
+      try {
+        const res = await fetch('/api/status');
+        if (!res.ok) return;
+        const data = await res.json();
+        
+        document.getElementById('online-count').textContent = data.onlineLoggedUsers || 0;
+        renderUserState(data.user);
+      } catch (e) {
+        // 연결 대기 중
+      }
+    }
+
+    fetchSessionAndOnlineCount();
+    setInterval(fetchSessionAndOnlineCount, 30000);
+  </script>
+</body>
+</html>
