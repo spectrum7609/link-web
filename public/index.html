@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LINK — Guild Archive & Tools</title>
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <style>
+    :root {
+      --bg-color: #F4F4F4;
+      --header-bg: rgba(244, 244, 244, 0.92);
+      --text-main: #111111;
+      --text-muted: #767676;
+      --border-color: #DCDCDC;
+      --hover-bg: #EAEAEA;
+      --badge-guild: #222222;
+      --badge-fight: #000000;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      border-radius: 0 !important; /* 칼각 디자인 유지 */
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif;
+      font-size: 13px;
+      line-height: 1.5;
+      letter-spacing: -0.01em;
+      padding-top: 52px; /* 고정 헤더 높이만큼 여백 */
+    }
+
+    /* 상단 고정 네비게이션 */
+    header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 52px;
+      background-color: var(--header-bg);
+      backdrop-filter: blur(6px);
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 24px;
+      z-index: 1000;
+    }
+
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 36px;
+      height: 100%;
+    }
+
+    .site-title {
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: 0.04em;
+      text-decoration: none;
+      color: var(--text-main);
+      text-transform: uppercase;
+    }
+
+    .nav-menu {
+      display: flex;
+      list-style: none;
+      gap: 24px;
+      height: 100%;
+      align-items: center;
+    }
+
+    .nav-item {
+      position: relative;
+      height: 100%;
+      display: flex;
+      align-items: center;
+    }
+
+    .nav-link {
+      text-decoration: none;
+      color: var(--text-main);
+      font-weight: 500;
+      cursor: pointer;
+      padding: 4px 0;
+      transition: color 0.15s ease;
+    }
+
+    .nav-link:hover {
+      color: var(--text-muted);
+    }
+
+    /* 드롭다운 하위 메뉴 (도구 > 1. 매싱 시트) */
+    .dropdown-menu {
+      display: none;
+      position: absolute;
+      top: 51px;
+      left: -12px;
+      min-width: 160px;
+      background-color: #FFFFFF;
+      border: 1px solid var(--border-color);
+      list-style: none;
+      padding: 6px 0;
+    }
+
+    .nav-item:hover .dropdown-menu {
+      display: block;
+    }
+
+    .dropdown-menu li a {
+      display: block;
+      padding: 8px 14px;
+      text-decoration: none;
+      color: var(--text-main);
+      font-size: 12px;
+    }
+
+    .dropdown-menu li a:hover {
+      background-color: var(--hover-bg);
+    }
+
+    /* 우측 영역: 접속자 표기 & 디스코드 로그인 */
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      font-size: 12px;
+    }
+
+    .online-counter {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text-muted);
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      background-color: #2ECC71;
+      display: inline-block;
+    }
+
+    .discord-btn {
+      background-color: #FFFFFF;
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.15s ease;
+    }
+
+    .discord-btn:hover {
+      background-color: var(--text-main);
+      color: #FFFFFF;
+      border-color: var(--text-main);
+    }
+
+    /* 로그인 완료 후 유저 뱃지 */
+    .user-profile {
+      display: none;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .role-badge {
+      padding: 2px 6px;
+      font-size: 11px;
+      font-weight: 600;
+      border: 1px solid var(--text-main);
+      background-color: #FFFFFF;
+    }
+
+    .role-badge.fight-perm {
+      background-color: var(--text-main);
+      color: #FFFFFF;
+    }
+
+    /* 메인 에디토리얼 그리드 영역 */
+    main {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 40px 24px;
+    }
+
+    .page-header {
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 16px;
+      margin-bottom: 32px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+    }
+
+    .page-header h1 {
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+
+    .page-header span {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .grid-container {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+
+    .grid-item {
+      background-color: #FFFFFF;
+      border: 1px solid var(--border-color);
+      padding: 16px;
+      transition: border-color 0.15s ease;
+    }
+
+    .grid-item:hover {
+      border-color: var(--text-main);
+    }
+
+    .thumb-placeholder {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      background-color: #E5E5E5;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #999999;
+      font-size: 11px;
+    }
+
+    .item-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+    }
+
+    .item-title {
+      font-weight: 600;
+    }
+
+    .item-date {
+      color: var(--text-muted);
+    }
+
+    /* UI 미리보기용 테스트 바 (실제 배포 시 삭제 가능) */
+    .dev-preview-bar {
+      position: fixed;
+      bottom: 16px;
+      right: 16px;
+      background: #FFFFFF;
+      border: 1px solid #111;
+      padding: 8px 12px;
+      font-size: 11px;
+      display: flex;
+      gap: 8px;
+      z-index: 9999;
+    }
+    .dev-preview-bar button {
+      background: #F4F4F4;
+      border: 1px solid #CCC;
+      padding: 2px 6px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 상단 고정 메뉴 -->
+  <header>
+    <div class="nav-left">
+      <!-- 제목 -->
+      <a href="/" class="site-title">LINK</a>
+      
+      <!-- 메뉴 -->
+      <ul class="nav-menu">
+        <li class="nav-item">
+          <a href="#link" class="nav-link">LINK</a>
+        </li>
+        <li class="nav-item">
+          <span class="nav-link">도구 ▾</span>
+          <ul class="dropdown-menu">
+            <li><a href="#massing-sheet">1. 매싱 시트</a></li>
+          </ul>
+        </li>
+      </ul>
+    </div>
+
+    <!-- 우측: 접속자 표기 & 디스코드 로그인 -->
+    <div class="nav-right">
+      <div class="online-counter" title="디스코드 로그인 완료된 접속자 수">
+        <span class="status-dot"></span>
+        <span>접속자 <strong id="online-count">0</strong>명</span>
+      </div>
+
+      <!-- 비로그인 상태 버튼 -->
+      <a href="/auth/discord" id="login-btn" class="discord-btn">디스코드 연동 로그인</a>
+
+      <!-- 로그인 후 표시 영역 -->
+      <div id="user-profile" class="user-profile">
+        <span id="user-name" style="font-weight: 600;">User</span>
+        <span id="user-role-badge" class="role-badge">미인증</span>
+        <a href="/auth/logout" style="color: var(--text-muted); text-decoration: none; margin-left: 4px;">로그아웃</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- 본문 예시 영역 -->
+  <main>
+    <div class="page-header">
+      <h1>ARCHIVE & OPERATIONS</h1>
+      <span>GRAY / WHITE MINIMAL SYSTEM</span>
+    </div>
+
+    <div class="grid-container">
+      <div class="grid-item">
+        <div class="thumb-placeholder">IMAGE / MEDIA 01</div>
+        <div class="item-meta">
+          <span class="item-title">01. ZvZ Massing Roster</span>
+          <span class="item-date">2026.12</span>
+        </div>
+      </div>
+      <div class="grid-item">
+        <div class="thumb-placeholder">IMAGE / MEDIA 02</div>
+        <div class="item-meta">
+          <span class="item-title">02. Fight Perm Composition</span>
+          <span class="item-date">2026.12</span>
+        </div>
+      </div>
+      <div class="grid-item">
+        <div class="thumb-placeholder">IMAGE / MEDIA 03</div>
+        <div class="item-meta">
+          <span class="item-title">03. Guild Guidelines</span>
+          <span class="item-date">2026.12</span>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- 상태 확인용 임시 테스트 버튼 (실제 연동 전 화면 확인용) -->
+  <div class="dev-preview-bar">
+    <span>상태 테스트:</span>
+    <button onclick="simulateLogin('none')">비로그인</button>
+    <button onclick="simulateLogin('guild')">길드원</button>
+    <button onclick="simulateLogin('fight')">길드원 + 파이트펌</button>
+  </div>
+
+  <script>
+    // 설정된 디스코드 ID 상수
+    const CONFIG = {
+      GUILD_ID: '1545469165975117994',
+      ROLE_GUILD_MEMBER: '1545500714934214780',
+      ROLE_FIGHT_PERM: '1575457793731989606'
+    };
+
+    // UI 업데이트 함수
+    function renderUserState(userData) {
+      const loginBtn = document.getElementById('login-btn');
+      const userProfile = document.getElementById('user-profile');
+      const userName = document.getElementById('user-name');
+      const roleBadge = document.getElementById('user-role-badge');
+
+      if (!userData || !userData.isLoggedIn) {
+        loginBtn.style.display = 'inline-block';
+        userProfile.style.display = 'none';
+        return;
+      }
+
+      loginBtn.style.display = 'none';
+      userProfile.style.display = 'flex';
+      userName.textContent = userData.username;
+
+      // 역할 판별 로직
+      const roles = userData.roles || [];
+      const isGuildMember = roles.includes(CONFIG.ROLE_GUILD_MEMBER);
+      const hasFightPerm = roles.includes(CONFIG.ROLE_FIGHT_PERM);
+
+      roleBadge.className = 'role-badge'; // 초기화
+
+      if (!userData.inGuild) {
+        roleBadge.textContent = '서버 미가입';
+      } else if (isGuildMember && hasFightPerm) {
+        roleBadge.textContent = '길드원 · 파이트펌';
+        roleBadge.classList.add('fight-perm');
+      } else if (isGuildMember) {
+        roleBadge.textContent = '길드원';
+      } else {
+        roleBadge.textContent = '역할 없음';
+      }
+    }
+
+    // 실제 백엔드 API에서 로그인 상태 및 접속자 수를 불러오는 함수
+    async function fetchSessionAndOnlineCount() {
+      try {
+        const res = await fetch('/api/status');
+        if (!res.ok) return;
+        const data = await res.json();
+        
+        document.getElementById('online-count').textContent = data.onlineLoggedUsers || 0;
+        renderUserState(data.user);
+      } catch (e) {
+        // 백엔드 미연결 시 기본값 유지
+      }
+    }
+
+    // 화면 확인용 시뮬레이션 함수
+    function simulateLogin(type) {
+      const countEl = document.getElementById('online-count');
+      if (type === 'none') {
+        countEl.textContent = '0';
+        renderUserState({ isLoggedIn: false });
+      } else if (type === 'guild') {
+        countEl.textContent = '12';
+        renderUserState({
+          isLoggedIn: true,
+          username: 'Kahdan',
+          inGuild: true,
+          roles: [CONFIG.ROLE_GUILD_MEMBER]
+        });
+      } else if (type === 'fight') {
+        countEl.textContent = '13';
+        renderUserState({
+          isLoggedIn: true,
+          username: 'Kahdan',
+          inGuild: true,
+          roles: [CONFIG.ROLE_GUILD_MEMBER, CONFIG.ROLE_FIGHT_PERM]
+        });
+      }
+    }
+
+    // 페이지 로드 시 실행
+    fetchSessionAndOnlineCount();
+    // 30초마다 접속자 수 갱신
+    setInterval(fetchSessionAndOnlineCount, 30000);
+  </script>
+</body>
+</html>
